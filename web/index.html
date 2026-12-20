@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P008 明末白银危局与通缩螺旋（1627–1644）| Python历史战略实验室 PHSL</title>
+  <meta
+    name="description"
+    content="Python历史战略实验室（PHSL）Project 008：用 96 县域 ABM 与货币财政流存模型重演明末白银通缩死亡螺旋，支持历史/MBA 双视角切换、中途政令干预、蒙特卡洛压力测试与复盘海报导出。"
+  />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23245668'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23F5EFE4' font-family='serif' font-weight='bold'>银</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-perspective="history">
+  <main class="page-shell">
+    <!-- Top Editorial Masthead -->
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker" id="ui-badge">PHSL · PROJECT 008 · 历史战略数字风洞</div>
+        <h1 id="ui-title">明末白银危局与通缩螺旋</h1>
+        <p class="masthead-subtitle" id="ui-subtitle">
+          1627 崇祯登基 — 1644 甲申之变 · 96 县域 ABM × 货币财政流存模型
+        </p>
+      </div>
+      <div class="masthead-actions">
+        <div class="perspective-toggle" role="group" aria-label="视角切换">
+          <button type="button" class="perspective-btn active" id="btn-mode-history">历史视角 · 崇祯十七年</button>
+          <button type="button" class="perspective-btn" id="btn-mode-mba">MBA 视角 · 现金流挤兑</button>
+        </div>
+        <button type="button" class="btn" id="btn-open-poster">生成复盘海报</button>
+      </div>
+    </header>
+
+    <!-- Counter-Intuitive Hook & Live Deflation Spiral Chain -->
+    <section class="insight-strip" aria-label="核心反直觉逻辑与通缩传导链">
+      <div class="insight-header">
+        <span class="insight-title" id="ui-hook-title">先看这一句（反直觉核心）</span>
+        <span class="turn-badge" id="ui-turn-badge">1627年秋 · T0/34</span>
+      </div>
+      <p class="insight-body" id="ui-hook-body"></p>
+      <div class="causal-chain" id="ui-causal-chain"></div>
+    </section>
+
+    <!-- Primary KPI Strip -->
+    <section class="kpi-grid" aria-label="核心战略指标" id="ui-kpi-grid"></section>
+
+    <!-- Main Workbench -->
+    <section class="workbench">
+      <!-- Left Console: Transport, Presets, Sliders, Decrees -->
+      <aside>
+        <div class="panel">
+          <div class="panel-heading">
+            <h2 id="ui-console-title">推演控制与政策杠杆</h2>
+            <button type="button" class="btn btn-sm" id="btn-speed">速度 1×</button>
+          </div>
+
+          <div class="transport-row">
+            <button type="button" class="btn btn-primary" id="btn-play">▶ 开始推演</button>
+            <button type="button" class="btn" id="btn-step">单步</button>
+            <button type="button" class="btn" id="btn-reset">重置</button>
+          </div>
+
+          <div class="progress-track" aria-label="推演进度">
+            <div class="progress-fill" id="ui-progress-fill"></div>
+          </div>
+
+          <div class="preset-section-label">一键对比经典策略路线（点击加载并自动演练）</div>
+          <div class="preset-grid" id="ui-preset-grid"></div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-tax" id="lbl-tax">三饷加派强度</label>
+              <span class="slider-val" id="val-tax">55%</span>
+            </div>
+            <input type="range" id="slider-tax" min="0" max="100" step="1" value="55" />
+            <div class="slider-hint" id="hint-tax"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-mil" id="lbl-mil">军费拨付比例</label>
+              <span class="slider-val" id="val-mil">65%</span>
+            </div>
+            <input type="range" id="slider-mil" min="20" max="100" step="1" value="65" />
+            <div class="slider-hint" id="hint-mil"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-relief" id="lbl-relief">灾荒赈济投入</label>
+              <span class="slider-val" id="val-relief">20%</span>
+            </div>
+            <input type="range" id="slider-relief" min="0" max="100" step="1" value="20" />
+            <div class="slider-hint" id="hint-relief"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-maritime" id="lbl-maritime">开海通商程度</label>
+              <span class="slider-val" id="val-maritime">25%</span>
+            </div>
+            <input type="range" id="slider-maritime" min="0" max="100" step="1" value="25" />
+            <div class="slider-hint" id="hint-maritime"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <h2 id="ui-decrees-title">中枢关键政令（中途干预）</h2>
+            <span class="slider-hint" id="ui-corruption-tag">寻租损耗 28.0%</span>
+          </div>
+          <div class="decree-list" id="ui-decree-list"></div>
+        </div>
+      </aside>
+
+      <!-- Right War Room: Tabs for Map/Charts, Monte Carlo & Phase Space, White-Box Formulas -->
+      <section>
+        <div class="panel">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="sim" role="tab" aria-selected="true">态势沙盘与演化曲线</button>
+            <button type="button" class="tab-btn" data-tab="lab" role="tab" aria-selected="false">蒙特卡洛与政策相变相图</button>
+            <button type="button" class="tab-btn" data-tab="whitebox" role="tab" aria-selected="false">白盒公式与 Python 源码</button>
+          </div>
+
+          <!-- TAB 1: Live Simulation War Room -->
+          <div class="tab-pane active" id="tab-sim">
+            <div class="map-header">
+              <span class="map-title" id="ui-map-title">大明六大战区 · 96 县域 ABM 实时态势</span>
+              <div class="legend-row" id="ui-map-legend"></div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="canvas-map" width="840" height="310"></canvas>
+            </div>
+            <div class="region-detail-bar" id="ui-region-detail">
+              点击或悬停地图战区可查看该区 16 县详细税负、自耕农保有率与流民蔓延度。
+            </div>
+
+            <div class="charts-grid">
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-chart-fiscal-title">太仓存银与本回合财税收支轨迹</div>
+                <canvas id="canvas-fiscal" width="420" height="210"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-chart-pop-title">自耕农税基 vs 流民义军演化</div>
+                <canvas id="canvas-pop" width="420" height="210"></canvas>
+              </div>
+            </div>
+
+            <div class="chronicle">
+              <div class="chronicle-title" id="ui-chronicle-title">历史锚点大事记与政令奏报</div>
+              <div class="chronicle-list" id="ui-chronicle-list"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Monte Carlo & Phase Boundary Lab -->
+          <div class="tab-pane" id="tab-lab">
+            <div class="map-header">
+              <div>
+                <div class="map-title" id="ui-mc-title">蒙特卡洛压力测试 &amp; 政策相变边界实验室</div>
+                <div class="slider-hint" id="ui-mc-subtitle"></div>
+              </div>
+            </div>
+
+            <div class="lab-toolbar">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-lab-reforms" />
+                <span>叠加关键制度改革（严整吏治 + 官绅一体纳粮 + 银钱并行）</span>
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-run-lab">重新运行 60 次蒙特卡洛 &amp; 相图扫描</button>
+            </div>
+
+            <div class="mc-summary-grid" id="ui-mc-summary"></div>
+
+            <div class="chart-card">
+              <div class="chart-card-title">1627–1644 生存概率曲线 &amp; 税基 P10–P90 置信区间带（60 组随机扰动）</div>
+              <canvas id="canvas-mc" width="820" height="220"></canvas>
+            </div>
+
+            <div class="phase-grid-wrap">
+              <div class="map-header">
+                <span class="chart-card-title" id="ui-phase-title">二维政策相变图：三饷加派强度 × 开海通商程度（点击格子直接应用参数）</span>
+                <span class="slider-hint">深青 = 高生存率安全走廊 · 暗红 = 死亡螺旋/破产悬崖</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="phase-table" id="ui-phase-table"></table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: White-Box Formulas & Python Source -->
+          <div class="tab-pane" id="tab-whitebox">
+            <div class="formula-card">
+              <h4>1. 白银通缩倍率方程（银贵谷贱的核心机制）</h4>
+              <div class="formula-eq">
+                SilverPriceIndex = clamp( 86 / max(24, SilverSupply × (1 - HoardingRate)), 0.65, 3.20 )
+              </div>
+              <p class="slider-hint">
+                日本锁国与马尼拉航线受阻拉低 <code>SilverSupply</code>，而动荡与财政紧张推高民间窖藏率 <code>HoardingRate</code>，两者共振导致流通白银骤缩、银价倍率飙升。
+              </p>
+            </div>
+
+            <div class="formula-card">
+              <h4>2. 农户实际粮税压迫方程（一条鞭法下的乘数放大）</h4>
+              <div class="formula-eq">
+                RealBurden = ( (0.40 + 1.48 × TaxRate) × EffectiveSilverMult × GentryRelief ) / LocalHarvest
+              </div>
+              <p class="slider-hint">
+                即使名义税率不变，银价翻倍叠加小冰期旱灾（<code>LocalHarvest</code> 跌至 0.55）也会让农户实际粮税暴涨至 3 倍以上。
+              </p>
+            </div>
+
+            <div class="formula-card">
+              <h4>3. 96 县域非线性破产与流民传染方程（ABM 核心）</h4>
+              <div class="formula-eq">
+                BankruptRate = 0.029 × max(0, NetStress - 1.20)^1.46 ;  RebelInflow = Peasant × (BankruptRate + Contagion + Mutiny)
+              </div>
+              <p class="slider-hint">
+                当净压力越过 <code>1.20</code> 临界悬崖后，自耕农呈超线性加速破产为流民，并沿六大战区邻接网络向中原、京畿传染。
+              </p>
+            </div>
+
+            <div class="formula-card">
+              <h4>4. 通缩拉弗死亡螺旋（为何越加税，实收白银越少）</h4>
+              <div class="formula-eq">
+                TaxRevenue = Σ [ BaseWealth_i × Peasant_i × max(0.18, 1 - 1.15 × Rebel_i) × NominalTaxMult ] × (1 - Corruption)
+              </div>
+              <p class="slider-hint">
+                加派三饷虽抬高 <code>NominalTaxMult</code>，但同时摧毁 <code>Peasant_i</code> 并抬升 <code>Rebel_i</code>，在 1636 后引发净税基塌陷与剿匪支出暴涨的双重剪刀差。
+              </p>
+            </div>
+
+            <div class="formula-card">
+              <h4>配套白盒 Python 源码摘录（<code>python/p008_ming_silver_crisis.py</code>）</h4>
+              <pre class="code-block" id="ui-python-excerpt"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outcome / Cabinet Post-Mortem Review -->
+        <section class="outcome-banner" id="ui-outcome-banner" aria-live="polite"></section>
+      </section>
+    </section>
+
+    <footer class="site-footer">
+      <div>Python 历史战略实验室（PHSL）· 以史为码，推演未来 · 纯前端零冷启动架构（<code>phsl-sim-core v1.0</code>）</div>
+      <div>
+        <a href="https://www.pystrategylab.com/freehistorysimulator" target="_blank" rel="noopener">返回免费模拟器合集</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.pystrategylab.com/the-privy-council" target="_blank" rel="noopener">体验「枢密院」AI 语音军师</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/pystrategylab" target="_blank" rel="noopener">GitHub 开源源码</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Share Poster Preview Modal -->
+  <div class="modal-backdrop" id="poster-modal" role="dialog" aria-modal="true" aria-labelledby="poster-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="poster-modal-title">战略推演复盘海报</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-poster">关闭</button>
+      </div>
+      <canvas id="canvas-poster" style="display:none;"></canvas>
+      <img id="poster-img" class="poster-preview" alt="P008 战略推演复盘海报预览" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-download-poster">下载高清 PNG 海报</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./sim-core.js"></script>
+  <script src="./p008-model.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
