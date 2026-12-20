@@ -1079,6 +1079,10 @@
 
   // Event Binding -----------------------------------------------------------
   function init() {
+    if (/\/p008(\/|$)/i.test(window.location.pathname)) {
+      const backBtn = $("btn-back-hub");
+      if (backBtn) backBtn.style.display = "inline-flex";
+    }
     $("ui-python-excerpt").textContent = PYTHON_EXCERPT;
 
     $("btn-mode-history").addEventListener("click", () => {
